@@ -4,9 +4,9 @@
  * live A/B/C monitoring, synced video preview/export, DSP controls & toasts.
  */
 
-import { VocalAudioEngine, DEFAULT_PARAMS, STUDIO_PRESETS } from './audio-engine.js';
-import { StudioVisualizer } from './visualizer.js';
-import { CheckoutManager } from './checkout.js';
+import { VocalAudioEngine, DEFAULT_PARAMS, STUDIO_PRESETS } from './audio-engine.js?v=2';
+import { StudioVisualizer } from './visualizer.js?v=2';
+import { CheckoutManager } from './checkout.js?v=2';
 
 const VIDEO_EXT_RE = /\.(mp4|webm)$/i;
 

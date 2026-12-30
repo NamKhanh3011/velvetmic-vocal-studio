@@ -52,7 +52,7 @@ def check_frontend_static_and_integrity() -> None:
     html = body.decode("utf-8")
 
     html_ids = set(re.findall(r'\bid=["\']([^"\']+)["\']', html))
-    assets = re.findall(r'(?:href|src)="(\.?/(?:css|js)/[^"]+)"', html)
+    assets = re.findall(r'(?:href|src)="(\.?/(?:css|js)/[^"?]+)(?:\?[^"]*)?"', html)
     assert assets, "No /css/ or /js/ assets found in index.html"
     for raw_asset in assets:
         asset = raw_asset.lstrip(".")
@@ -89,7 +89,7 @@ def check_frontend_static_and_integrity() -> None:
 
     for jf in js_files:
         src = jf.read_text(encoding="utf-8")
-        for spec, target in re.findall(r"import\s*\{([^}]+)\}\s*from\s*['\"]\./([^'\"]+)['\"]", src):
+        for spec, target in re.findall(r"import\s*\{([^}]+)\}\s*from\s*['\"]\./([^'\"?]+)(?:\?[^'\"]*)?['\"]", src):
             assert target in exports_by_file, f"{jf.name} imports missing module ./{target}"
             for item in spec.split(","):
                 name = item.strip().split(" as ")[0].strip()
