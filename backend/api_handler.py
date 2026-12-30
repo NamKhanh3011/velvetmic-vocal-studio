@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hmac
 import json
 import os
 import re
@@ -229,20 +230,25 @@ class VelvetMicHandler(BaseHTTPRequestHandler):
         token = self.headers.get("X-VIP-Token", "").strip()
         if not token:
             token = _parse_str(params, "token", "")
-        pass_status = billing_db.verify_pass(token)
-        if not pass_status.get("valid"):
-            try:
-                self._read_body()
-            except Exception:
-                pass
-            self._send_json(
-                402,
-                {
-                    "error": "vip_required",
-                    "message": "Unlock 24-Hour Studio VIP Pass for $1",
-                },
-            )
-            return
+        edge_secret = os.environ.get("EDGE_TUNNEL_SECRET", "").strip()
+        req_edge_secret = self.headers.get("X-Edge-Tunnel-Secret", "").strip()
+        edge_trusted = bool(edge_secret and req_edge_secret and hmac.compare_digest(req_edge_secret, edge_secret))
+
+        if not edge_trusted:
+            pass_status = billing_db.verify_pass(token)
+            if not pass_status.get("valid"):
+                try:
+                    self._read_body()
+                except Exception:
+                    pass
+                self._send_json(
+                    402,
+                    {
+                        "error": "vip_required",
+                        "message": "Unlock 24-Hour Studio VIP Pass for $1",
+                    },
+                )
+                return
 
         try:
             wav_bytes = self._read_body()
@@ -278,7 +284,8 @@ class VelvetMicHandler(BaseHTTPRequestHandler):
             self._send_json(500, {"error": "dsp_error", "message": "VIP mastering failed."})
             return
 
-        billing_db.increment_export(token)
+        if not edge_trusted:
+            billing_db.increment_export(token)
         self._send_audio(out_wav, filename="velvetmic_vip_24bit.wav", audio_format="24bit-stereo")
 
     def _handle_checkout(self) -> None:
