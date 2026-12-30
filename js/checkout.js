@@ -87,6 +87,41 @@ export class CheckoutManager {
   }
 
   async init() {
+    // Auto-claim paid VIP pass after redirect back from Polar.sh / Lemon Squeezy
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('payment') === 'success') {
+      const pendingEmail = localStorage.getItem('velvetmic_pending_vip_email') || '';
+      if (pendingEmail) {
+        try {
+          const claimRes = await fetch(`./api/claim-pass?email=${encodeURIComponent(pendingEmail)}`);
+          if (claimRes.ok) {
+            const claimed = await claimRes.json();
+            if (claimed?.pass_token) {
+              this.token = claimed.pass_token;
+              localStorage.setItem(VIP_TOKEN_KEY, this.token);
+              localStorage.removeItem('velvetmic_pending_vip_email');
+              this.passState = {
+                valid: true,
+                remainingSeconds: Number(claimed.remaining_seconds) || 86400,
+                expiresAt: claimed.expires_at || null,
+                exportsCount: 0,
+                email: pendingEmail,
+              };
+              this._renderPassUi();
+              this.onPassChange(this.passState);
+              this.onToast('Payment confirmed! 24h Unlimited Studio VIP Pass unlocked.', 'vip');
+              window.history.replaceState({}, '', window.location.pathname);
+              this._startCountdownLoop();
+              return;
+            }
+          }
+        } catch {
+          // fall through
+        }
+      }
+      window.history.replaceState({}, '', window.location.pathname);
+    }
+
     if (this.token) {
       await this.verifyPass();
     } else {
@@ -283,7 +318,11 @@ export class CheckoutManager {
         res = await fetch('./api/checkout', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email, mode: 'sandbox' }),
+          body: JSON.stringify({
+            email,
+            mode: 'auto',
+            return_url: window.location.origin + window.location.pathname,
+          }),
         });
       } catch {
         res = null;
@@ -297,6 +336,11 @@ export class CheckoutManager {
         localStorage.setItem('velvetmic_local_email', email);
       } else {
         data = await res.json().catch(() => ({}));
+        if (res.ok && data.checkout_url) {
+          localStorage.setItem('velvetmic_pending_vip_email', email);
+          window.location.href = data.checkout_url;
+          return;
+        }
         if (!res.ok || !data.pass_token) {
           throw new Error(data.message || data.error || `Checkout failed (${res.status})`);
         }
