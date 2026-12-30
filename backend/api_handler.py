@@ -16,6 +16,7 @@ from . import billing_db, dsp_engine, sample_generator
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 FRONTEND_DIR = (PROJECT_ROOT / "frontend").resolve()
 MAX_UPLOAD_BYTES = 50 * 1024 * 1024  # 50 MB safety cap
+LIFETIME_SECONDS = 100 * 365 * 86400  # 3153600000s (permanent lifetime unlock)
 
 MIME_TYPES = {
     ".html": "text/html; charset=utf-8",
@@ -245,7 +246,7 @@ class VelvetMicHandler(BaseHTTPRequestHandler):
                     402,
                     {
                         "error": "vip_required",
-                        "message": "Unlock 24-Hour Studio VIP Pass for $1",
+                        "message": "Unlock Lifetime Studio VIP Pass for $1.99",
                     },
                 )
                 return
@@ -302,9 +303,9 @@ class VelvetMicHandler(BaseHTTPRequestHandler):
         mode = str(data.get("mode") or "sandbox").strip().lower()
         pass_info = billing_db.create_pass(
             email=email,
-            amount_cents=100,
+            amount_cents=199,
             mode=mode,
-            duration_seconds=86400,
+            duration_seconds=LIFETIME_SECONDS,
         )
 
         resp: dict[str, Any] = {
@@ -312,7 +313,7 @@ class VelvetMicHandler(BaseHTTPRequestHandler):
             "pass_token": pass_info["pass_token"],
             "expires_at": pass_info["expires_at"],
             "remaining_seconds": pass_info["remaining_seconds"],
-            "plan": pass_info["plan"],
+            "plan": "Lifetime Unlimited Studio VIP ($1.99 — One-Time)",
             "mode": pass_info["mode"],
         }
         checkout_url = os.environ.get("CHECKOUT_URL_1USD", "").strip()
@@ -367,7 +368,7 @@ class VelvetMicHandler(BaseHTTPRequestHandler):
             email=email,
             amount_cents=max(1, amount_cents),
             mode="webhook",
-            duration_seconds=86400,
+            duration_seconds=LIFETIME_SECONDS,
         )
         self._send_json(
             200,

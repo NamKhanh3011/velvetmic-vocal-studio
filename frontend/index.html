@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>VelvetMic — Raw Phone Vocal to Studio Live Session</title>
-  <meta name="description" content="Turn raw phone vocals into studio live sessions. Free clean WAV with zero watermark, or $1 unlimited 24h Studio VIP 24-bit mastering." />
+  <meta name="description" content="Turn raw phone vocals into studio live sessions. Free clean WAV with zero watermark, or $1.99 Lifetime Studio VIP 24-bit mastering." />
   <link rel="stylesheet" href="./css/variables.css" />
   <link rel="stylesheet" href="./css/studio.css" />
 </head>
@@ -29,16 +29,16 @@
             <span class="brand-hw-tag">MK-I Console</span>
           </div>
           <p class="brand-value-prop">
-            Raw Phone Vocal &rarr; Studio Live Session<span class="dot">&bull;</span>Free Clean WAV (No Watermark)<span class="dot">&bull;</span>$1 Unlimited 24h Studio VIP
+            Raw Phone Vocal &rarr; Studio Live Session<span class="dot">&bull;</span>Free Clean WAV (No Watermark)<span class="dot">&bull;</span>$1.99 Lifetime Studio VIP
           </p>
         </div>
       </div>
 
       <div class="header-actions">
-        <button id="vipStatusBadge" type="button" class="vip-status-badge" title="View or unlock 24h VIP Studio Pass">
+        <button id="vipStatusBadge" type="button" class="vip-status-badge" title="View or unlock Lifetime VIP Studio Pass">
           <span class="led led--amber" id="vipBadgeLed"></span>
           <span id="vipBadgeLabel">VIP Locked</span>
-          <span class="badge-timer" id="vipBadgeTimer">$1 / 24h</span>
+          <span class="badge-timer" id="vipBadgeTimer">$1.99 Lifetime</span>
         </button>
 
         <button id="openStatsBtn" type="button" class="btn-ghost" title="View live VelvetMic studio stats">
@@ -284,9 +284,9 @@
           <div class="dsp-title-wrap">
             <span class="rack-label">DSP B &middot; Analog Rack</span>
             <h2>VIP Studio Magic</h2>
-            <p>Hear every preset live for free. Unlock exports for 24 hours.</p>
+            <p>Hear every preset live for free. Pay once to unlock exports forever.</p>
           </div>
-          <span class="price-pill price-pill--vip">$1 / 24h UNLIMITED</span>
+          <span class="price-pill price-pill--vip">$1.99 LIFETIME</span>
         </div>
 
         <div class="slider-control">
@@ -384,10 +384,10 @@
         <div class="export-head">
           <div>
             <span class="rack-label">OUT BUS B &middot; Studio Master</span>
-            <h3>Download 24-Bit Studio Master WAV &mdash; $1 / 24h Unlimited</h3>
+            <h3>Download 24-Bit Studio Master WAV &mdash; $1.99 Lifetime</h3>
             <p class="export-specs">24-bit Stereo &bull; Pitch Polish + Tube + Studio Reverb</p>
           </div>
-          <span id="exportVipPill" class="price-pill price-pill--vip">LOCKED &middot; $1</span>
+          <span id="exportVipPill" class="price-pill price-pill--vip">LOCKED &middot; $1.99</span>
         </div>
         <div class="export-actions">
           <button id="exportVipBtn" type="button" class="btn-export btn-export--vip">
@@ -422,15 +422,15 @@
     <div class="modal-card">
       <div class="modal-header">
         <div>
-          <span class="rack-label" style="color:var(--amber-bright);">24-Hour Studio Pass</span>
-          <h2 id="checkoutModalTitle">Unlock Unlimited Studio Masters &mdash; $1.00</h2>
+          <span class="rack-label" style="color:var(--amber-bright);">Lifetime Studio Pass</span>
+          <h2 id="checkoutModalTitle">Unlock Lifetime Studio Masters &mdash; $1.99</h2>
         </div>
         <button type="button" class="modal-close" data-close-modal="checkoutModal" aria-label="Close modal">&times;</button>
       </div>
       <div class="modal-body">
         <div id="activePassBox" class="active-pass-box hidden">
-          <strong>Your 24h Studio VIP Pass is Active</strong>
-          <span id="activePassDetails">Remaining: 24:00:00 &bull; Exports: 0</span>
+          <strong>Your Lifetime Studio VIP Pass is Active</strong>
+          <span id="activePassDetails">LIFETIME &bull; Exports: 0</span>
         </div>
 
         <div class="compare-box">
@@ -440,14 +440,14 @@
             <div class="cmp-note">Recurring trap, watermarks &amp; credit limits</div>
           </div>
           <div class="compare-col compare-col--us">
-            <div class="cmp-tag">VelvetMic Pass</div>
-            <div class="cmp-price">$1.00 / 24h</div>
-            <div class="cmp-note">One-time impulse pass, unlimited exports</div>
+            <div class="cmp-tag">VelvetMic Lifetime</div>
+            <div class="cmp-price">$1.99 once</div>
+            <div class="cmp-note">Pay once, own forever &amp; unlimited exports</div>
           </div>
         </div>
 
         <ul class="perk-list">
-          <li><span class="perk-check">&#10003;</span> Unlimited 24-bit stereo WAV masters for 24 hours</li>
+          <li><span class="perk-check">&#10003;</span> Unlimited 24-bit stereo WAV masters forever (lifetime access)</li>
           <li><span class="perk-check">&#10003;</span> All 5 studio rooms, pitch polish, tube saturation &amp; doubler</li>
           <li><span class="perk-check">&#10003;</span> Synced Studio Video (.webm) muxing when video is uploaded</li>
           <li><span class="perk-check">&#10003;</span> Zero auto-renewal, zero subscription, zero watermark</li>
@@ -459,7 +459,7 @@
             <input id="checkoutEmail" class="field-input" type="email" required placeholder="artist@studio.fm" autocomplete="email" />
           </div>
           <button id="checkoutSubmitBtn" type="submit" class="btn-export btn-export--vip" style="width:100%;">
-            <span>Unlock 24h Pass &mdash; $1.00 (Demo Sandbox)</span>
+            <span>Unlock Lifetime Pass &mdash; $1.99 (Pay Once)</span>
           </button>
         </form>
         <p class="sandbox-note">Sandbox checkout simulates instant Stripe unlock and stores your signed pass token locally.</p>
@@ -484,7 +484,7 @@
             <div id="statTotalPasses" class="stat-tile-value">&mdash;</div>
           </div>
           <div class="stat-tile">
-            <div class="stat-tile-label">Active 24h Passes</div>
+            <div class="stat-tile-label">Lifetime Passes</div>
             <div id="statActivePasses" class="stat-tile-value stat-tile-value--emerald">&mdash;</div>
           </div>
           <div class="stat-tile">
@@ -507,6 +507,6 @@
   <!-- Toast Container -->
   <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
 
-  <script type="module" src="./js/app.js?v=2"></script>
+  <script type="module" src="./js/app.js?v=4"></script>
 </body>
 </html>

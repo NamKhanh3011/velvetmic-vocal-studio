@@ -4,6 +4,7 @@
  */
 
 export const VIP_TOKEN_KEY = 'velvetmic_vip_token';
+const LIFETIME_SECONDS = 3153600000;
 
 function formatCountdown(totalSec) {
   const s = Math.max(0, Math.floor(totalSec));
@@ -102,14 +103,14 @@ export class CheckoutManager {
               localStorage.removeItem('velvetmic_pending_vip_email');
               this.passState = {
                 valid: true,
-                remainingSeconds: Number(claimed.remaining_seconds) || 86400,
+                remainingSeconds: Number(claimed.remaining_seconds) || LIFETIME_SECONDS,
                 expiresAt: claimed.expires_at || null,
                 exportsCount: 0,
                 email: pendingEmail,
               };
               this._renderPassUi();
               this.onPassChange(this.passState);
-              this.onToast('Payment confirmed! 24h Unlimited Studio VIP Pass unlocked.', 'vip');
+              this.onToast('Payment confirmed! Lifetime Studio VIP Pass unlocked.', 'vip');
               window.history.replaceState({}, '', window.location.pathname);
               this._startCountdownLoop();
               return;
@@ -247,25 +248,24 @@ export class CheckoutManager {
     this.els.badgeLed.className = active ? 'led led--emerald' : 'led led--amber';
 
     if (active) {
-      const clock = formatCountdown(this.passState.remainingSeconds);
       this.els.badgeLabel.textContent = 'VIP Active';
-      this.els.badgeTimer.textContent = clock;
+      this.els.badgeTimer.textContent = 'LIFETIME';
 
-      this.els.exportVipPill.textContent = `ACTIVE · ${clock}`;
+      this.els.exportVipPill.textContent = 'ACTIVE · LIFETIME';
       this.els.exportVipPill.className = 'price-pill price-pill--free';
       this.els.exportVipBtnLabel.textContent = 'Download 24-Bit Studio Master WAV';
 
       this.els.activePassBox.classList.remove('hidden');
       this.els.activePassDetails.textContent =
-        `Remaining: ${clock} • Exports: ${this.passState.exportsCount}` +
+        `Lifetime Access • Exports: ${this.passState.exportsCount}` +
         (this.passState.email ? ` • ${this.passState.email}` : '');
     } else {
       this.els.badgeLabel.textContent = 'VIP Locked';
-      this.els.badgeTimer.textContent = '$1 / 24h';
+      this.els.badgeTimer.textContent = '$1.99 Lifetime';
 
-      this.els.exportVipPill.textContent = 'LOCKED · $1';
+      this.els.exportVipPill.textContent = 'LOCKED · $1.99';
       this.els.exportVipPill.className = 'price-pill price-pill--vip';
-      this.els.exportVipBtnLabel.textContent = 'Unlock $1 Pass & Export 24-Bit WAV';
+      this.els.exportVipBtnLabel.textContent = 'Unlock $1.99 Lifetime & Export 24-Bit WAV';
 
       this.els.activePassBox.classList.add('hidden');
     }
@@ -310,7 +310,7 @@ export class CheckoutManager {
     const btn = this.els.checkoutSubmitBtn;
     const origHtml = btn.innerHTML;
     btn.disabled = true;
-    btn.innerHTML = '<span class="btn-spinner"></span><span>Activating 24h VIP Pass&hellip;</span>';
+    btn.innerHTML = '<span class="btn-spinner"></span><span>Activating Lifetime VIP&hellip;</span>';
 
     try {
       let res = null;
@@ -330,8 +330,8 @@ export class CheckoutManager {
 
       let data;
       if (!res || res.status === 404 || res.status === 405) {
-        const exp = Math.floor(Date.now() / 1000) + 86400;
-        data = { pass_token: `local_vip_${exp}`, expires_at: exp, remaining_seconds: 86400 };
+        const exp = Math.floor(Date.now() / 1000) + LIFETIME_SECONDS;
+        data = { pass_token: `local_vip_${exp}`, expires_at: exp, remaining_seconds: LIFETIME_SECONDS };
         localStorage.setItem('velvetmic_local_passes', String(Number(localStorage.getItem('velvetmic_local_passes') || '0') + 1));
         localStorage.setItem('velvetmic_local_email', email);
       } else {
@@ -351,7 +351,7 @@ export class CheckoutManager {
 
       this.passState = {
         valid: true,
-        remainingSeconds: Number(data.remaining_seconds) || 86400,
+        remainingSeconds: Number(data.remaining_seconds) || LIFETIME_SECONDS,
         expiresAt: data.expires_at || null,
         exportsCount: 0,
         email,
@@ -359,7 +359,7 @@ export class CheckoutManager {
       this._renderPassUi();
       this.onPassChange(this.passState);
 
-      this.onToast('VIP Pass unlocked! Unlimited 24-bit studio masters for 24h.', 'vip');
+      this.onToast('Lifetime VIP Pass unlocked! Unlimited 24-bit studio masters forever.', 'vip');
 
       const nextAction = this.pendingAction;
       this.closeModal('checkoutModal');
@@ -387,7 +387,7 @@ export class CheckoutManager {
       if (!res || res.status === 404 || res.status === 405) {
         const p = Number(localStorage.getItem('velvetmic_local_passes') || (this.isActive ? '1' : '0'));
         const e = Number(localStorage.getItem('velvetmic_local_exports') || '0');
-        data = { total_passes: p, active_passes: this.isActive ? 1 : 0, revenue_usd: p, total_vip_exports: e };
+        data = { total_passes: p, active_passes: this.isActive ? 1 : 0, revenue_usd: p * 1.99, total_vip_exports: e };
       } else {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         data = await res.json();

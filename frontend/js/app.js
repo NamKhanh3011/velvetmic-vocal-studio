@@ -4,9 +4,9 @@
  * live A/B/C monitoring, synced video preview/export, DSP controls & toasts.
  */
 
-import { VocalAudioEngine, DEFAULT_PARAMS, STUDIO_PRESETS } from './audio-engine.js?v=2';
-import { StudioVisualizer } from './visualizer.js?v=2';
-import { CheckoutManager } from './checkout.js?v=2';
+import { VocalAudioEngine, DEFAULT_PARAMS, STUDIO_PRESETS } from './audio-engine.js?v=4';
+import { StudioVisualizer } from './visualizer.js?v=4';
+import { CheckoutManager } from './checkout.js?v=4';
 
 const VIDEO_EXT_RE = /\.(mp4|webm)$/i;
 
@@ -723,7 +723,7 @@ class VelvetMicApp {
       if (res && res.status === 402) {
         const errJson = await res.json().catch(() => ({}));
         this.checkout.clearToken();
-        this.showToast(errJson.message || 'Active 24h VIP pass required for 24-bit exports.', 'vip');
+        this.showToast(errJson.message || 'Lifetime VIP pass required for 24-bit exports.', 'vip');
         this.checkout.openCheckout(() => this.exportVipWav());
         return;
       }
