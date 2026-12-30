@@ -1,0 +1,31 @@
+{
+  "samples": [
+    {
+      "id": "bedroom_indie",
+      "title": "Bedroom Indie Vocal",
+      "subtitle": "Warm acoustic take \u00b7 Slightly flat notes, AC hum & room echo",
+      "duration": 8.0,
+      "flaw": "60/120Hz hum + hiss + 45ms slapback + ~30c flat pitch",
+      "url": "./samples/bedroom_indie.wav",
+      "suggested_preset": "studio_u87"
+    },
+    {
+      "id": "voiceover_podcast",
+      "title": "Coffee Shop Voiceover",
+      "subtitle": "Speech cadence \u00b7 Boxy room resonance & cafe chatter",
+      "duration": 7.0,
+      "flaw": "310Hz boxy mud + cafe chatter + broadband hiss",
+      "url": "./samples/voiceover_podcast.wav",
+      "suggested_preset": "radio_voice"
+    },
+    {
+      "id": "soul_hook",
+      "title": "Late-Night Soul Hook",
+      "subtitle": "Dry R&B pentatonic lead \u00b7 Needs pitch polish & lush space",
+      "duration": 8.0,
+      "flaw": "Dry untreated mic + slightly off-pitch held bends",
+      "url": "./samples/soul_hook.wav",
+      "suggested_preset": "dream_pop"
+    }
+  ]
+}

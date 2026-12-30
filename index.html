@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VelvetMic — Raw Phone Vocal to Studio Live Session</title>
+  <meta name="description" content="Turn raw phone vocals into studio live sessions. Free clean WAV with zero watermark, or $1 unlimited 24h Studio VIP 24-bit mastering." />
+  <link rel="stylesheet" href="./css/variables.css" />
+  <link rel="stylesheet" href="./css/studio.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Console Header -->
+    <header class="console-header">
+      <div class="brand-group">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="2.5" width="6" height="11" rx="3" />
+            <path d="M5 11.5a7 7 0 0 0 14 0" />
+            <line x1="12" y1="18.5" x2="12" y2="21.5" />
+            <line x1="8.5" y1="21.5" x2="15.5" y2="21.5" />
+            <line x1="10.5" y1="6" x2="13.5" y2="6" />
+            <line x1="10.5" y1="9" x2="13.5" y2="9" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title-row">
+            <h1 class="brand-name">VelvetMic</h1>
+            <span class="brand-hw-tag">MK-I Console</span>
+          </div>
+          <p class="brand-value-prop">
+            Raw Phone Vocal &rarr; Studio Live Session<span class="dot">&bull;</span>Free Clean WAV (No Watermark)<span class="dot">&bull;</span>$1 Unlimited 24h Studio VIP
+          </p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="vipStatusBadge" type="button" class="vip-status-badge" title="View or unlock 24h VIP Studio Pass">
+          <span class="led led--amber" id="vipBadgeLed"></span>
+          <span id="vipBadgeLabel">VIP Locked</span>
+          <span class="badge-timer" id="vipBadgeTimer">$1 / 24h</span>
+        </button>
+
+        <button id="openStatsBtn" type="button" class="btn-ghost" title="View live VelvetMic studio stats">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="20" x2="18" y2="10" />
+            <line x1="12" y1="20" x2="12" y2="4" />
+            <line x1="6" y1="20" x2="6" y2="14" />
+          </svg>
+          Stats
+        </button>
+      </div>
+    </header>
+
+    <!-- Input Source Bar -->
+    <section class="panel source-bar" aria-label="Audio input sources">
+      <div class="samples-column">
+        <div class="source-section-head">
+          <span class="rack-label">01 &middot; Demo Takes (1-Click)</span>
+          <span class="rack-label" id="sampleCountTag">Loading&hellip;</span>
+        </div>
+        <div id="sampleList" class="sample-list">
+          <div class="sample-skeleton">Fetching take 1&hellip;</div>
+          <div class="sample-skeleton">Fetching take 2&hellip;</div>
+          <div class="sample-skeleton">Fetching take 3&hellip;</div>
+        </div>
+      </div>
+
+      <div class="dropzone-column">
+        <div class="source-section-head">
+          <span class="rack-label">02 &middot; Import Audio / Video</span>
+        </div>
+        <div id="dropzone" class="dropzone" role="button" tabindex="0" aria-label="Upload audio or video file">
+          <input id="fileInput" type="file" accept=".wav,.mp3,.m4a,.ogg,.mp4,.webm,audio/*,video/mp4,video/webm" class="sr-only" />
+          <svg class="dropzone-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="17 8 12 3 7 8" />
+            <line x1="12" y1="3" x2="12" y2="15" />
+          </svg>
+          <div class="dropzone-copy">
+            <span class="dropzone-title">Drop vocal take or click to browse</span>
+            <span class="dropzone-meta">.wav &middot; .mp3 &middot; .m4a &middot; .ogg &middot; .mp4 &middot; .webm</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="record-column">
+        <div class="source-section-head">
+          <span class="rack-label">03 &middot; Live Mic</span>
+        </div>
+        <button id="recordBtn" type="button" class="btn-record">
+          <span class="record-label-row">
+            <span id="recordLed" class="led"></span>
+            <span id="recordBtnLabel">Record Mic</span>
+          </span>
+          <span id="recordTimer" class="record-timer">00:00 &middot; Ready</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Central Studio Rack -->
+    <main class="panel panel-screws studio-rack">
+      <div class="rack-header">
+        <div class="active-track-meta">
+          <span class="rack-label">CH 01</span>
+          <span id="activeTrackName" class="track-name-badge">No take loaded</span>
+          <span id="activeTrackSpec" class="track-spec-pill">&mdash;</span>
+          <span id="activeTrackFlaw" class="track-flaw-pill hidden"></span>
+        </div>
+        <div class="meter-readout">
+          <div class="meter-item">
+            <span>PEAK</span>
+            <strong id="peakMeterReadout">-&infin; dB</strong>
+          </div>
+          <div class="meter-item">
+            <span>BUS</span>
+            <strong id="busStateReadout">IDLE</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dual-Canvas Visualizer + Optional Synced Video Preview -->
+      <div id="visualStage" class="visual-stage">
+        <div class="scope-bay">
+          <div class="canvas-pane canvas-pane--spectrum">
+            <span class="canvas-overlay-label">RTA Spectrum &middot; 64-Band FFT</span>
+            <span id="canvasModeTag" class="canvas-mode-tag mode-vip">C &middot; VIP Preview</span>
+            <canvas id="spectrumCanvas"></canvas>
+          </div>
+          <div class="canvas-pane canvas-pane--waveform">
+            <span class="canvas-overlay-label">Oscilloscope &middot; Live Bus</span>
+            <canvas id="waveformCanvas"></canvas>
+          </div>
+        </div>
+
+        <aside id="videoPreviewBay" class="video-preview-bay" aria-label="Synced video preview">
+          <div class="video-preview-head">
+            <span>VIDEO MONITOR &middot; MUTED</span>
+            <span id="videoSyncBadge">SYNCED</span>
+          </div>
+          <div class="video-stage-wrap">
+            <video id="videoPreview" muted playsinline preload="auto"></video>
+          </div>
+          <div class="video-preview-foot">
+            <span id="videoFileMeta">video.mp4</span>
+            <button id="clearVideoBtn" type="button" class="btn-link-subtle">Audio only</button>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Transport Bar -->
+      <div class="transport-bar">
+        <div class="transport-buttons">
+          <button id="playPauseBtn" type="button" class="btn-transport btn-transport--play" disabled>
+            <svg id="playIcon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <polygon points="6 4 20 12 6 20 6 4" />
+            </svg>
+            <svg id="pauseIcon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" class="hidden" aria-hidden="true">
+              <rect x="6" y="4" width="4" height="16" rx="1" />
+              <rect x="14" y="4" width="4" height="16" rx="1" />
+            </svg>
+            <span id="playPauseLabel">Play</span>
+          </button>
+          <button id="stopBtn" type="button" class="btn-transport btn-transport--icon" title="Stop and rewind" aria-label="Stop" disabled>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <rect x="5" y="5" width="14" height="14" rx="2" />
+            </svg>
+          </button>
+          <button id="loopBtn" type="button" class="btn-transport btn-transport--icon is-active" title="Toggle loop playback" aria-label="Toggle loop" aria-pressed="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="17 1 21 5 17 9" />
+              <path d="M3 11V9a4 4 0 0 1 4-4h14" />
+              <polyline points="7 23 3 19 7 15" />
+              <path d="M21 13v2a4 4 0 0 1-4 4H3" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="scrub-wrap">
+          <span id="currentTimeLabel" class="time-readout time-readout--current">00:00</span>
+          <div id="scrubTrack" class="scrub-track" role="slider" tabindex="0" aria-label="Playback position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div class="scrub-rail">
+              <div id="scrubFill" class="scrub-fill"></div>
+            </div>
+            <div id="scrubThumb" class="scrub-thumb"></div>
+          </div>
+          <span id="totalTimeLabel" class="time-readout">00:00</span>
+        </div>
+      </div>
+
+      <!-- 3-Way A/B/C Listening Switch -->
+      <div class="abc-section">
+        <div class="abc-head">
+          <span class="rack-label">Monitor Switch &middot; Zero-Latency Live A/B/C</span>
+          <span class="tabular" style="font-size:10.5px;">Keys [1] [2] [3] &middot; [Space] Play/Pause</span>
+        </div>
+        <div class="abc-switch" role="radiogroup" aria-label="Listening mode">
+          <button type="button" class="abc-btn" data-mode="raw" role="radio" aria-checked="false">
+            <span class="led"></span>
+            <span class="abc-text">
+              <span>1 &middot; Raw Phone Original</span>
+              <span class="abc-sub">Bypassed mic capture</span>
+            </span>
+            <span class="abc-kbd">1</span>
+          </button>
+
+          <button type="button" class="abc-btn" data-mode="clean" role="radio" aria-checked="false">
+            <span class="led"></span>
+            <span class="abc-text">
+              <span>2 &middot; Free Clean Master</span>
+              <span class="abc-sub">Denoise &bull; EQ &bull; Leveler ($0)</span>
+            </span>
+            <span class="abc-kbd">2</span>
+          </button>
+
+          <button type="button" class="abc-btn is-active" data-mode="vip" role="radio" aria-checked="true">
+            <span class="led"></span>
+            <span class="abc-text">
+              <span>3 &middot; &#9733; $1 VIP Studio Magic</span>
+              <span class="abc-sub">Free Live Preview &bull; Tube &amp; Room</span>
+            </span>
+            <span class="abc-kbd">3</span>
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- Control Rack: Free Clean vs VIP Studio Magic -->
+    <section class="control-grid" aria-label="DSP control panels">
+      <!-- Free Clean Panel -->
+      <div class="panel panel-screws dsp-panel dsp-panel--free">
+        <div class="dsp-panel-head">
+          <div class="dsp-title-wrap">
+            <span class="rack-label">DSP A &middot; Cleanup Stage</span>
+            <h2>Free Clean Panel</h2>
+            <p>Shapes both the free WAV export and the input to VIP Studio Magic.</p>
+          </div>
+          <span class="price-pill price-pill--free">$0 FREE</span>
+        </div>
+
+        <div class="slider-stack">
+          <div class="slider-control">
+            <div class="slider-meta">
+              <label for="noiseCleanSlider">Noise Clean <span class="slider-hint">HPF + mud cut</span></label>
+              <span id="noiseCleanVal" class="slider-val">80%</span>
+            </div>
+            <input id="noiseCleanSlider" class="hw-slider" type="range" min="0" max="1" step="0.01" value="0.80" />
+          </div>
+
+          <div class="slider-control">
+            <div class="slider-meta">
+              <label for="warmthSlider">Mic Warmth <span class="slider-hint">Low-body chest</span></label>
+              <span id="warmthVal" class="slider-val">50%</span>
+            </div>
+            <input id="warmthSlider" class="hw-slider" type="range" min="0" max="1" step="0.01" value="0.50" />
+          </div>
+
+          <div class="slider-control">
+            <div class="slider-meta">
+              <label for="claritySlider">Clarity &amp; Air <span class="slider-hint">Presence + sheen</span></label>
+              <span id="clarityVal" class="slider-val">55%</span>
+            </div>
+            <input id="claritySlider" class="hw-slider" type="range" min="0" max="1" step="0.01" value="0.55" />
+          </div>
+
+          <div class="slider-control">
+            <div class="slider-meta">
+              <label for="roomSlider">Acoustic Room <span class="slider-hint">Natural tail</span></label>
+              <span id="roomVal" class="slider-val">28%</span>
+            </div>
+            <input id="roomSlider" class="hw-slider" type="range" min="0" max="1" step="0.01" value="0.28" />
+          </div>
+        </div>
+
+        <div class="panel-footer-row">
+          <span>Active in modes 2 (Clean) &amp; 3 (VIP)</span>
+          <button id="resetCleanBtn" type="button" class="btn-ghost" style="padding:4px 10px;font-size:11px;">Reset Clean</button>
+        </div>
+      </div>
+
+      <!-- VIP Studio Magic Panel -->
+      <div class="panel panel-screws dsp-panel dsp-panel--vip">
+        <div class="dsp-panel-head">
+          <div class="dsp-title-wrap">
+            <span class="rack-label">DSP B &middot; Analog Rack</span>
+            <h2>VIP Studio Magic</h2>
+            <p>Hear every preset live for free. Unlock exports for 24 hours.</p>
+          </div>
+          <span class="price-pill price-pill--vip">$1 / 24h UNLIMITED</span>
+        </div>
+
+        <div class="slider-control">
+          <div class="slider-meta">
+            <label for="pitchPolishSlider">Pitch Polish <span class="slider-hint">Vocal focus &amp; tuning</span></label>
+            <span id="pitchPolishVal" class="slider-val">50%</span>
+          </div>
+          <input id="pitchPolishSlider" class="hw-slider" type="range" min="0" max="1" step="0.01" value="0.50" />
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          <span class="rack-label">Studio Room &amp; Mic Presets</span>
+          <div id="presetGrid" class="preset-grid" role="group" aria-label="Studio presets">
+            <button type="button" class="preset-btn is-active" data-preset="studio_u87">
+              <span class="preset-code"><span>P1</span><span class="led led--amber"></span></span>
+              <span class="preset-name">Neumann U87 Tube</span>
+              <span class="preset-vibe">Silky vocal booth</span>
+            </button>
+            <button type="button" class="preset-btn" data-preset="tiny_desk">
+              <span class="preset-code"><span>P2</span><span class="led"></span></span>
+              <span class="preset-name">Tiny Desk Cafe</span>
+              <span class="preset-vibe">Intimate wood room</span>
+            </button>
+            <button type="button" class="preset-btn" data-preset="dream_pop">
+              <span class="preset-code"><span>P3</span><span class="led"></span></span>
+              <span class="preset-name">Dream Pop Wide</span>
+              <span class="preset-vibe">Lush stereo hall</span>
+            </button>
+            <button type="button" class="preset-btn" data-preset="radio_voice">
+              <span class="preset-code"><span>P4</span><span class="led"></span></span>
+              <span class="preset-name">Warm Podcast Radio</span>
+              <span class="preset-vibe">Tight broadcast</span>
+            </button>
+            <button type="button" class="preset-btn" data-preset="arena_live">
+              <span class="preset-code"><span>P5</span><span class="led"></span></span>
+              <span class="preset-name">Arena Live Session</span>
+              <span class="preset-vibe">Big stage air</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="toggle-row">
+          <div id="tubeToggle" class="hw-toggle is-on" role="switch" tabindex="0" aria-checked="true">
+            <div class="hw-toggle-text">
+              <span class="hw-toggle-label">Tube Saturation</span>
+              <span class="hw-toggle-sub">2nd-order harmonic drive</span>
+            </div>
+            <div class="switch-track"><span class="switch-knob"></span></div>
+          </div>
+
+          <div id="doublerToggle" class="hw-toggle is-on" role="switch" tabindex="0" aria-checked="true">
+            <div class="hw-toggle-text">
+              <span class="hw-toggle-label">Stereo Doubler</span>
+              <span class="hw-toggle-sub">Haas 14ms / 21ms widen</span>
+            </div>
+            <div class="switch-track"><span class="switch-knob"></span></div>
+          </div>
+        </div>
+
+        <div class="panel-footer-row">
+          <span>Active in mode 3 (VIP Preview &amp; Master)</span>
+          <span id="activePresetLabel" class="tabular" style="color:var(--amber-bright);">studio_u87</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Dual Export Cards -->
+    <section class="export-grid" aria-label="Export options">
+      <article class="panel export-card export-card--free">
+        <div class="export-head">
+          <div>
+            <span class="rack-label">OUT BUS A &middot; No Account Needed</span>
+            <h3>Download Clean WAV &mdash; $0, No Watermark</h3>
+            <p class="export-specs">16-bit PCM &bull; Denoised + EQ + Leveled</p>
+          </div>
+          <span class="price-pill price-pill--free">ALWAYS FREE</span>
+        </div>
+        <div class="export-actions">
+          <button id="exportFreeBtn" type="button" class="btn-export btn-export--free">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            <span>Download Clean WAV ($0)</span>
+          </button>
+        </div>
+        <div class="export-footnote">
+          <span>Server-rendered mono 16-bit master</span>
+          <span class="tabular">/api/denoise</span>
+        </div>
+      </article>
+
+      <article class="panel export-card export-card--vip">
+        <div class="export-head">
+          <div>
+            <span class="rack-label">OUT BUS B &middot; Studio Master</span>
+            <h3>Download 24-Bit Studio Master WAV &mdash; $1 / 24h Unlimited</h3>
+            <p class="export-specs">24-bit Stereo &bull; Pitch Polish + Tube + Studio Reverb</p>
+          </div>
+          <span id="exportVipPill" class="price-pill price-pill--vip">LOCKED &middot; $1</span>
+        </div>
+        <div class="export-actions">
+          <button id="exportVipBtn" type="button" class="btn-export btn-export--vip">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+            </svg>
+            <span id="exportVipBtnLabel">Unlock $1 Pass &amp; Export 24-Bit WAV</span>
+          </button>
+          <button id="exportVideoBtn" type="button" class="btn-export btn-export--video hidden">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="6" width="14" height="12" rx="2" />
+              <polygon points="22 8 16 12 22 16 22 8" />
+            </svg>
+            <span id="exportVideoBtnLabel">Download Studio Video (.webm)</span>
+          </button>
+        </div>
+        <div class="export-footnote">
+          <span>Unlimited studio masters for 24 full hours &bull; Zero subscription</span>
+          <span class="tabular">/api/vip-master</span>
+        </div>
+      </article>
+    </section>
+
+    <footer class="console-footer">
+      <span>VELVETMIC HARDWARE DSP SIMULATION &middot; LOCALHOST STUDIO ENGINE</span>
+      <span>NO WATERMARKS &middot; NO $9.99/WEEK SUBSCRIPTIONS</span>
+    </footer>
+  </div>
+
+  <!-- $1 VIP Checkout Modal -->
+  <div id="checkoutModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="checkoutModalTitle" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <span class="rack-label" style="color:var(--amber-bright);">24-Hour Studio Pass</span>
+          <h2 id="checkoutModalTitle">Unlock Unlimited Studio Masters &mdash; $1.00</h2>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="checkoutModal" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="activePassBox" class="active-pass-box hidden">
+          <strong>Your 24h Studio VIP Pass is Active</strong>
+          <span id="activePassDetails">Remaining: 24:00:00 &bull; Exports: 0</span>
+        </div>
+
+        <div class="compare-box">
+          <div class="compare-col">
+            <div class="cmp-tag">Typical Vocal Apps</div>
+            <div class="cmp-price">$9.99/wk</div>
+            <div class="cmp-note">Recurring trap, watermarks &amp; credit limits</div>
+          </div>
+          <div class="compare-col compare-col--us">
+            <div class="cmp-tag">VelvetMic Pass</div>
+            <div class="cmp-price">$1.00 / 24h</div>
+            <div class="cmp-note">One-time impulse pass, unlimited exports</div>
+          </div>
+        </div>
+
+        <ul class="perk-list">
+          <li><span class="perk-check">&#10003;</span> Unlimited 24-bit stereo WAV masters for 24 hours</li>
+          <li><span class="perk-check">&#10003;</span> All 5 studio rooms, pitch polish, tube saturation &amp; doubler</li>
+          <li><span class="perk-check">&#10003;</span> Synced Studio Video (.webm) muxing when video is uploaded</li>
+          <li><span class="perk-check">&#10003;</span> Zero auto-renewal, zero subscription, zero watermark</li>
+        </ul>
+
+        <form id="checkoutForm" style="display:flex;flex-direction:column;gap:12px;">
+          <div class="field-group">
+            <label for="checkoutEmail">Email for pass receipt</label>
+            <input id="checkoutEmail" class="field-input" type="email" required placeholder="artist@studio.fm" autocomplete="email" />
+          </div>
+          <button id="checkoutSubmitBtn" type="submit" class="btn-export btn-export--vip" style="width:100%;">
+            <span>Unlock 24h Pass &mdash; $1.00 (Demo Sandbox)</span>
+          </button>
+        </form>
+        <p class="sandbox-note">Sandbox checkout simulates instant Stripe unlock and stores your signed pass token locally.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats Modal -->
+  <div id="statsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="statsModalTitle" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <span class="rack-label">Telemetry &middot; /api/stats</span>
+          <h2 id="statsModalTitle">VelvetMic Live Studio Stats</h2>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="statsModal" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="stats-grid">
+          <div class="stat-tile">
+            <div class="stat-tile-label">Total Passes Sold</div>
+            <div id="statTotalPasses" class="stat-tile-value">&mdash;</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-tile-label">Active 24h Passes</div>
+            <div id="statActivePasses" class="stat-tile-value stat-tile-value--emerald">&mdash;</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-tile-label">Revenue (USD)</div>
+            <div id="statRevenue" class="stat-tile-value stat-tile-value--amber">&mdash;</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-tile-label">VIP Exports</div>
+            <div id="statVipExports" class="stat-tile-value">&mdash;</div>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span id="statsUpdatedAt" class="tabular" style="font-size:11px;color:var(--text-muted);">Not yet loaded</span>
+          <button id="refreshStatsBtn" type="button" class="btn-ghost">Refresh Stats</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

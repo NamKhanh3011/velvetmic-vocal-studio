@@ -1,0 +1,83 @@
+/* VelvetMic — Hardware Console Design Tokens
+ * Aesthetic: Teenage Engineering / Universal Audio Matte Obsidian Chassis
+ */
+
+:root {
+  /* Chassis & Faceplate Surfaces */
+  --bg-void: #08090c;
+  --bg-chassis: #0d0f12;
+  --bg-panel: #13161b;
+  --bg-panel-elevated: #171b22;
+  --bg-recessed: #0a0c10;
+  --bg-slot: #101318;
+  --bg-hover: #1d222b;
+  --bg-active: #232934;
+
+  /* Brushed Hairline Borders */
+  --border-subtle: rgba(255, 255, 255, 0.06);
+  --border-hairline: rgba(255, 255, 255, 0.10);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --border-top-sheen: rgba(255, 255, 255, 0.09);
+
+  /* Ink / Typography */
+  --text-primary: #eef0f4;
+  --text-secondary: #a2aab8;
+  --text-muted: #6c7483;
+  --text-engraved: #565d6b;
+  --text-inverse: #0d0f12;
+
+  /* Analog Hardware Accents (No purple/pink gradients) */
+  --amber: #f59e0b;
+  --amber-bright: #fbbf24;
+  --amber-dim: #b45309;
+  --amber-glow: rgba(245, 158, 11, 0.22);
+  --amber-soft: rgba(245, 158, 11, 0.10);
+
+  --emerald: #10b981;
+  --emerald-bright: #34d399;
+  --emerald-dim: #047857;
+  --emerald-glow: rgba(16, 185, 129, 0.22);
+  --emerald-soft: rgba(16, 185, 129, 0.10);
+
+  --red-rec: #ef4444;
+  --red-glow: rgba(239, 68, 68, 0.28);
+  --red-soft: rgba(239, 68, 68, 0.12);
+
+  --slate-info: #94a3b8;
+  --steel: #64748b;
+
+  /* Typography */
+  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Mono", "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+
+  /* Spacing Scale */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+
+  /* Radii */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+
+  /* Elevation & Hardware Shadows */
+  --shadow-chassis: 0 24px 60px rgba(0, 0, 0, 0.6), inset 0 1px 0 var(--border-top-sheen);
+  --shadow-panel: 0 8px 24px rgba(0, 0, 0, 0.35), inset 0 1px 0 var(--border-top-sheen);
+  --shadow-recessed: inset 0 2px 6px rgba(0, 0, 0, 0.65), inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+  --shadow-btn: 0 2px 6px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --shadow-modal: 0 32px 80px rgba(0, 0, 0, 0.78), 0 0 0 1px var(--border-hairline);
+
+  /* Layout */
+  --max-width: 1260px;
+  --header-height: 70px;
+
+  /* Transitions */
+  --ease-fast: 120ms cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-smooth: 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
